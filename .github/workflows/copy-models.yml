@@ -1,0 +1,60 @@
+name: Copy models
+
+# Copies a models release from the app repository into this public one, and checks every file
+# against the SHA-256 in models.json. The source must be readable by this workflow: a public repo,
+# or a private one with a SOURCE_TOKEN secret (a fine-grained token with Contents: read on it).
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Repository to copy from"
+        default: "h-ouda-dev/smartive"
+      tag:
+        description: "Release tag"
+        default: "models-v2"
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    env:
+      SOURCE: ${{ inputs.source }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Download
+        env:
+          GH_TOKEN: ${{ secrets.SOURCE_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          mkdir dist
+          gh release download "$TAG" -R "$SOURCE" -D dist --clobber
+          gh release view "$TAG" -R "$SOURCE" --json name -q .name > title.txt
+          ls -la dist
+      - name: Check every file against models.json
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, sys
+          m = json.load(open("dist/models.json"))["files"]
+          bad = []
+          for name, info in m.items():
+              p = os.path.join("dist", name)
+              h = hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.exists(p) else None
+              ok = h == info["sha256"] and os.path.getsize(p) == info["size"]
+              print(("OK  " if ok else "BAD ") + name)
+              if not ok: bad.append(name)
+          sys.exit(1 if bad else 0)
+          PY
+      - name: Licence note without the old app repo link
+        run: sed -i 's#^Converted / compressed by tools/models in .*#Converted and compressed for the Fondly app.#' dist/MODEL_LICENSES.txt
+      - name: Publish here
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$(cat title.txt)" \
+              --notes "On-device models downloaded by Fondly's first-run setup (Perception Encoder, YuNet + SFace, PP-OCRv6). See MODEL_LICENSES.txt and selection.json."
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" dist/* --clobber
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[] | "\(.name)  \(.size)"'
