@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fondly Privacy Policy</title>
+<meta name="description" content="Privacy policy for Fondly, the private on-device photo search app for Android.">
+<style>
+  :root { --bg:#FFF8F5; --ink:#231917; --muted:#6b5a55; --accent:#C24A2F; --card:#ffffff; --line:#f0dcd5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1A1210; --ink:#f3e6e2; --muted:#b9a6a0; --accent:#FF8A6B; --card:#231917; --line:#3a2b27; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:40px 16px 64px; }
+  h1 { font-size:2rem; line-height:1.2; margin:0 0 4px; }
+  h2 { font-size:1.2rem; margin:32px 0 8px; color:var(--accent); }
+  .date { color:var(--muted); margin:0 0 24px; }
+  .highlight { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  ul { padding-left:1.2em; } li { margin:6px 0; }
+  code { font-size:.9em; background:var(--card); border:1px solid var(--line); border-radius:4px; padding:0 4px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Fondly privacy policy</h1>
+<p class="date">Last updated: November 3, 2026</p>
+
+<p>Fondly (“the app”) is published by oudadev (“we”). It is free, with an optional Fondly Plus
+subscription or one-time purchase, and it shows no ads.</p>
+
+<h2>Your photos stay on your device</h2>
+<p>Fondly searches the photos stored on your phone. To do this it analyses them <strong>on your
+device</strong>: it detects scenes, groups faces, reads text in images, and reads each photo’s date,
+location (GPS) and camera details. The resulting search index, including any names, birthdays or
+relationships you give to people, is stored only in the app’s private storage on your phone.</p>
+<p class="highlight"><strong>We never receive your photos, faces, names, locations or search
+queries.</strong> Fondly has no account and no server. The index is excluded from cloud backups.
+Uninstalling the app or tapping Settings → Rebuild index deletes it.</p>
+
+<h2>Internet use</h2>
+<p>Fondly uses the internet <strong>only</strong> for:</p>
+<ul>
+  <li><strong>Downloading Fondly’s AI models</strong> once, when the app wasn’t installed from Google
+  Play (Google Play delivers them otherwise). The files come from GitHub, which, like any web server,
+  sees your IP address for the download. Nothing about you or your photos is sent.</li>
+  <li><strong>Purchases through Google Play Billing.</strong> If you buy Fondly Plus, Google Play
+  processes the payment under Google’s privacy policy. The app only checks with Google Play that you
+  own Plus; we receive no payment details.</li>
+</ul>
+<p>Photos you move to the <strong>private vault</strong> are encrypted and stored only inside Fondly
+on your phone (never backed up or uploaded); uninstalling Fondly or resetting the phone deletes them.</p>
+<p>There are no ads, no analytics and no tracking. Face detection and recognition, text reading and
+scene understanding run with open models (YuNet, SFace, PaddleOCR, Perception Encoder) inside the
+app and never contact a server.</p>
+
+<h2>Permissions</h2>
+<ul>
+  <li><strong>Photos and videos / Selected photos</strong>: to index and search your photos.</li>
+  <li><strong>Photo location</strong> (<code>ACCESS_MEDIA_LOCATION</code>): to read where photos were
+  taken so you can search by place. Place names come from a database built into the app; no location
+  lookup happens online.</li>
+  <li><strong>Notifications</strong>: to show indexing progress and, if you keep it on, a weekly
+  memories reminder.</li>
+  <li><strong>Foreground service</strong>: to keep indexing running when you tap “Index now”.</li>
+  <li><strong>Biometrics</strong> (<code>USE_BIOMETRIC</code>): to open the private vault with your
+  fingerprint, face or screen lock. Android checks it; Fondly never sees your fingerprint or face data.</li>
+  <li><strong>Internet</strong>: for the model download and purchases described above.</li>
+</ul>
+
+<h2>Sharing</h2>
+<p>We don’t sell or share any data, because we don’t collect any. When you choose to share a photo,
+card or video, it goes only to the app you pick.</p>
+
+<h2>Children</h2>
+<p>Fondly is not directed at children under 13.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version will be posted at this address with a new date.</p>
+
+<h2>Contact</h2>
+<p><a href="mailto:has.ouda.business@gmail.com">has.ouda.business@gmail.com</a></p>
+</main>
+</body>
+</html>
