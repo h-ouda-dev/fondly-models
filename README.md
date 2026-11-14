@@ -1,6 +1,6 @@
-# Fondly models
+# Fondra models
 
-On-device AI model files for **Fondly**, the private photo search app for Android.
+On-device AI model files for **Fondra**, the private photo search app for Android.
 
 Installs from Google Play get these models as Play asset packs. Builds installed any other way
 (Android Studio, a shared APK) download them from the

@@ -47,7 +47,7 @@ jobs:
           sys.exit(1 if bad else 0)
           PY
       - name: Licence note without the old app repo link
-        run: sed -i 's#^Converted / compressed by tools/models in .*#Converted and compressed for the Fondly app.#' dist/MODEL_LICENSES.txt
+        run: sed -i 's#^Converted / compressed by tools/models in .*#Converted and compressed for the Fondra app.#' dist/MODEL_LICENSES.txt
       - name: Publish here
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,6 +55,6 @@ jobs:
           set -euo pipefail
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$(cat title.txt)" \
-              --notes "On-device models downloaded by Fondly's first-run setup (Perception Encoder, YuNet + SFace, PP-OCRv6). See MODEL_LICENSES.txt and selection.json."
+              --notes "On-device models downloaded by Fondra's first-run setup (Perception Encoder, YuNet + SFace, PP-OCRv6). See MODEL_LICENSES.txt and selection.json."
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" dist/* --clobber
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[] | "\(.name)  \(.size)"'
