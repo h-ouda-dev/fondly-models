@@ -35,6 +35,8 @@ LATIN = ("es", "pt")
 LATIN_MIN_POPULATION = 15000
 PER_LANGUAGE = 2
 MAX_NAMES = 16
+# Spanish and Portuguese names allowed past MAX_NAMES (2 per language).
+MAX_LATIN_NAMES = 4
 
 # Official long forms nobody types ("Comunidad Autónoma de Madrid", "Estado Libre de Baviera", "Distrito de
 # Lisboa"): names starting with one of these words, folded.
@@ -156,7 +158,10 @@ def main() -> None:
         for key in keys[gid]:
             merged = out[key]
             for n in names:
-                if n not in merged and len(merged) < MAX_NAMES:
+                if n in merged:
+                    continue
+                # Spanish and Portuguese names come last; the 16 other-script names mustn't crowd them out.
+                if len(merged) < MAX_NAMES or (is_latin(n) and sum(map(is_latin, merged)) < MAX_LATIN_NAMES):
                     merged.append(n)
 
     a.out.parent.mkdir(parents=True, exist_ok=True)
