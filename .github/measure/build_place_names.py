@@ -7,7 +7,7 @@ Output: app/src/main/assets/geo/place_names.bin, a gzip'd text file (".bin": And
     Doha<TAB>الدوحة|Доха|多哈|दोहा|দোহা|دوحہ|ドーハ|도하
 
 Data (c) GeoNames (geonames.org), CC BY 4.0. Inputs from https://download.geonames.org/export/dump/:
-cities1000.zip (unzipped), admin1CodesASCII.txt and alternateNamesV2.zip (read without unzipping).
+cities1000.zip (unzipped), admin1CodesASCII.txt, countryInfo.txt and alternateNamesV2.zip (read without unzipping).
 The "Place names" GitHub workflow (.github/workflows/geodata.yml) runs this and publishes the file
 to the `geodata` release, because the cloud sandbox can't reach geonames.org.
 
@@ -15,8 +15,9 @@ Languages: the scripts whose place names don't match the English ones (Arabic, U
 Hindi, Bengali, Russian, Ukrainian, Chinese, Japanese, Korean), and Spanish and Portuguese where
 their name isn't the English one ("Londres", "Lisboa", "Ciudad de México", "Baviera"): towns of
 15,000+ and regions, without official long forms ("Comunidad Autónoma de Madrid"), "Ciudad de X"
-for X, or a name that belongs to a bigger place ("San José" for a small town). Countries come from
-the phone's own locale data.
+for X, a name that belongs to a bigger place ("San José" for a small town), or a country's name
+("México" for Mexico City, "Panamá" for Panama City: the country stays the country). Countries
+themselves come from the phone's own locale data.
 """
 from __future__ import annotations
 
@@ -120,6 +121,19 @@ def main() -> None:
     own = {gid: {fold(k) for k in ks} for gid, ks in keys.items()}
     print(f"places: {len(keys)}")
 
+    # Countries, by GeoNames id and English name: their names in any language aren't given to a city.
+    country_ids: set[int] = set()
+    country_names: set[str] = set()
+    info = a.dir / "countryInfo.txt"
+    if info.exists():
+        for line in open(info, encoding="utf-8"):
+            f = line.rstrip("\n").split("\t")
+            if line.startswith("#") or len(f) < 17:
+                continue
+            country_names.add(fold(f[4]))
+            if f[16].isdigit():
+                country_ids.add(int(f[16]))
+
     # geonameid -> lang -> [(preferred, name)]
     found: dict[int, dict[str, list[tuple[bool, str]]]] = collections.defaultdict(lambda: collections.defaultdict(list))
     with zipfile.ZipFile(a.dir / "alternateNamesV2.zip") as z:
@@ -132,6 +146,10 @@ def main() -> None:
                 if lang is None:
                     continue
                 gid = int(f[1])
+                if gid in country_ids:
+                    if f[6] != "1" and f[7] != "1":
+                        country_names.add(fold(f[3]))
+                    continue
                 if gid not in keys:
                     continue
                 if f[6] == "1" or f[7] == "1":  # colloquial, historic
@@ -146,6 +164,12 @@ def main() -> None:
                 elif is_latin(name):
                     continue
                 found[gid][lang].append((f[4] == "1", name))
+
+    # A country's name (in any language) stays the country's: "México" isn't Mexico City.
+    for langs in found.values():
+        for lang in LATIN:
+            if lang in langs:
+                langs[lang] = [(pref, n) for pref, n in langs[lang] if fold(n) not in country_names]
 
     out: dict[str, list[str]] = collections.defaultdict(list)
     for gid, langs in found.items():

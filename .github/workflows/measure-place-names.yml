@@ -28,6 +28,7 @@ jobs:
           G=https://download.geonames.org/export/dump
           curl -fsSL --retry 4 -O $G/cities1000.zip
           curl -fsSL --retry 4 -O $G/admin1CodesASCII.txt
+          curl -fsSL --retry 4 -O $G/countryInfo.txt
           curl -fsSL --retry 4 -O $G/alternateNamesV2.zip
           unzip -o -q cities1000.zip
       - name: Build place_names.bin (Spanish and Portuguese for towns of 15,000+)
