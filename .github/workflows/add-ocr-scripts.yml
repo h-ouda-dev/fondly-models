@@ -1,0 +1,87 @@
+name: Add Hindi and Arabic/Urdu text models
+
+# Adds PaddleOCR's PP-OCRv5 mobile text recognizers for Devanagari (Hindi, Marathi, Nepali) and
+# Arabic script (Arabic, Urdu, Persian) to the models release, next to PP-OCRv6. Each file is fetched
+# from Hugging Face at a pinned commit and checked against its SHA-256; the character lists are built
+# from the models' inference.yml exactly as the app reads them (one per line, no trailing newline)
+# and checked too. models.json gets their size, SHA-256 and Play asset pack; MODEL_LICENSES.txt a note.
+# Runs on a push to the publish-ocr-scripts branch (or by hand).
+on:
+  push:
+    branches: [publish-ocr-scripts]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TAG: models-v2
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch pinned files
+        run: |
+          set -euo pipefail
+          mkdir -p src dist
+          get() { curl -fsSL --retry 4 -o "src/$1_$3" "https://huggingface.co/PaddlePaddle/$1_PP-OCRv5_mobile_rec_onnx/resolve/$2/$3"; }
+          get devanagari 251aec19e36739540d35e2cc943f6aa7503b98e5 inference.onnx
+          get devanagari 251aec19e36739540d35e2cc943f6aa7503b98e5 inference.yml
+          get arabic 14aaedcd75825982689ecf5cd64ab33ee083215a inference.onnx
+          get arabic 14aaedcd75825982689ecf5cd64ab33ee083215a inference.yml
+          sha256sum -c <<'SUMS'
+          cb789212ce96c69d3e74728ae4309d179281d68cb3945d0616b67cafab41c986  src/devanagari_inference.onnx
+          9bd172dd26440c8ce94d1cde5d5baea6aefdc7cf3c5c8492e0beedef656d4e54  src/devanagari_inference.yml
+          799113ebf267fbe742deb99eb36e8d42c9ddc5291ceacf92add41b4d52a59110  src/arabic_inference.onnx
+          21368419e6c016c31db55d316d59e11c128e1913e6e6fe10287084710043d3a6  src/arabic_inference.yml
+          SUMS
+      - name: Build the files the app reads
+        run: |
+          set -euo pipefail
+          pip install --quiet pyyaml
+          python3 - <<'PY'
+          import yaml, pathlib, shutil
+          for m in ("devanagari", "arabic"):
+              chars = [str(c) for c in yaml.safe_load(pathlib.Path(f"src/{m}_inference.yml").read_text(encoding="utf-8"))["PostProcess"]["character_dict"]]
+              pathlib.Path(f"dist/{m}_ppocrv5_dict.txt").write_bytes("\n".join(chars).encode("utf-8"))
+              shutil.copyfile(f"src/{m}_inference.onnx", f"dist/{m}_ppocrv5_rec.onnx")
+          PY
+          sha256sum -c <<'SUMS'
+          cb789212ce96c69d3e74728ae4309d179281d68cb3945d0616b67cafab41c986  dist/devanagari_ppocrv5_rec.onnx
+          c66d17ef6ced6fbfb4413810e75f0f788cfde37d4192bd17af7923fa190066c8  dist/devanagari_ppocrv5_dict.txt
+          799113ebf267fbe742deb99eb36e8d42c9ddc5291ceacf92add41b4d52a59110  dist/arabic_ppocrv5_rec.onnx
+          8f239c13f6c8b1bdf15f332a65a05002ddd4d99b9286a4bfaf6f0327c36ebbec  dist/arabic_ppocrv5_dict.txt
+          SUMS
+      - name: Add them to models.json and the licence notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p models.json -p MODEL_LICENSES.txt -D dist --clobber
+          python3 - <<'PY'
+          import hashlib, json, os
+          packs = {"devanagari_ppocrv5_rec.onnx": "ocrhindi", "devanagari_ppocrv5_dict.txt": "ocrhindi",
+                   "arabic_ppocrv5_rec.onnx": "ocrarabic", "arabic_ppocrv5_dict.txt": "ocrarabic"}
+          m = json.load(open("dist/models.json"))
+          for name, pack in packs.items():
+              p = os.path.join("dist", name)
+              m["files"][name] = {"size": os.path.getsize(p), "sha256": hashlib.sha256(open(p, "rb").read()).hexdigest(), "pack": pack}
+          open("dist/models.json", "w").write(json.dumps(m, indent=2) + "\n")
+          note = ("\nPP-OCRv5 mobile text recognizers for Devanagari (devanagari_ppocrv5_*) and Arabic script (arabic_ppocrv5_*):\n"
+                  "PaddleOCR, Apache-2.0. Hugging Face PaddlePaddle/devanagari_PP-OCRv5_mobile_rec_onnx and\n"
+                  "PaddlePaddle/arabic_PP-OCRv5_mobile_rec_onnx; the character lists come from each model's inference.yml.\n")
+          lic = open("dist/MODEL_LICENSES.txt", encoding="utf-8").read()
+          if "devanagari_ppocrv5" not in lic:
+              open("dist/MODEL_LICENSES.txt", "a", encoding="utf-8").write(note)
+          print(json.dumps({k: m["files"][k] for k in packs}, indent=2))
+          PY
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" devanagari_ppocrv5_rec.onnx devanagari_ppocrv5_dict.txt \
+            arabic_ppocrv5_rec.onnx arabic_ppocrv5_dict.txt models.json MODEL_LICENSES.txt --clobber
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[] | "\(.name)  \(.size)"'
