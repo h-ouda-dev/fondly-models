@@ -156,10 +156,10 @@ def main() -> None:
                     continue
                 name = f[3].strip()
                 # "تورنتو، اوهایو" (Toronto, Ohio) names another place; skip qualified names.
-                if not name or any(c in name for c in ",،()（）") or any(c.isdigit() for c in name):
+                if not name or any(c in name for c in ",،()（）"):
                     continue
                 if lang in LATIN:
-                    if not latin_name(name, own[gid], population.get(gid, 0), gid in regions, biggest):
+                    if any(c.isdigit() for c in name) or not latin_name(name, own[gid], population.get(gid, 0), gid in regions, biggest):
                         continue
                 elif is_latin(name):
                     continue
