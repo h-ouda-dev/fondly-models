@@ -1,0 +1,40 @@
+name: Measure Spanish and Portuguese place names
+
+# Measurement only, on the measure-place-names branch: how much the app's place-name file would grow
+# with Spanish and Portuguese names (GeoNames, CC BY 4.0). Commits the report to this branch; nothing
+# is published or released.
+on:
+  push:
+    branches: [measure-place-names]
+    paths:
+      - .github/measure/place_names_es_pt.py
+      - .github/workflows/measure-place-names.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download GeoNames
+        run: |
+          set -euo pipefail
+          mkdir -p geo && cd geo
+          G=https://download.geonames.org/export/dump
+          curl -fsSL --retry 4 -O $G/cities1000.zip
+          curl -fsSL --retry 4 -O $G/admin1CodesASCII.txt
+          curl -fsSL --retry 4 -O $G/alternateNamesV2.zip
+          unzip -o -q cities1000.zip
+      - name: Measure
+        run: python3 .github/measure/place_names_es_pt.py geo .github/measure/place_names_es_pt.md
+      - name: Commit the report to this branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add .github/measure/place_names_es_pt.md
+          git commit -m "Place names: Spanish and Portuguese measurement report"
+          git push origin HEAD:measure-place-names
