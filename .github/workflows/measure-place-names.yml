@@ -1,13 +1,14 @@
 name: Measure Spanish and Portuguese place names
 
-# Measurement only, on the measure-place-names branch: how much the app's place-name file would grow
-# with Spanish and Portuguese names (GeoNames, CC BY 4.0). Commits the report to this branch; nothing
-# is published or released.
+# On the measure-place-names branch only: builds the app's place-name file with Spanish and
+# Portuguese names (the app repo's tools/geodata/build_place_names.py, copied here because that repo
+# can't reach GeoNames from its sessions). Commits the file and its build log
+# to this branch; nothing is published or released. GeoNames data, CC BY 4.0.
 on:
   push:
     branches: [measure-place-names]
     paths:
-      - .github/measure/place_names_es_pt.py
+      - .github/measure/*.py
       - .github/workflows/measure-place-names.yml
   workflow_dispatch:
 
@@ -17,7 +18,7 @@ permissions:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - name: Download GeoNames
@@ -29,12 +30,12 @@ jobs:
           curl -fsSL --retry 4 -O $G/admin1CodesASCII.txt
           curl -fsSL --retry 4 -O $G/alternateNamesV2.zip
           unzip -o -q cities1000.zip
-      - name: Measure
-        run: python3 .github/measure/place_names_es_pt.py geo .github/measure/place_names_es_pt.md
-      - name: Commit the report to this branch
+      - name: Build place_names.bin (Spanish and Portuguese for towns of 15,000+)
+        run: python3 .github/measure/build_place_names.py --dir geo --out .github/measure/place_names.bin | tee .github/measure/build_15k.txt
+      - name: Commit the file and its build log to this branch
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add .github/measure/place_names_es_pt.md
-          git commit -m "Place names: Spanish and Portuguese measurement report"
+          git add .github/measure/place_names.bin .github/measure/build_15k.txt
+          git commit -m "Place names: built file and measurements"
           git push origin HEAD:measure-place-names
