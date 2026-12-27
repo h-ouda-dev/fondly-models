@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FB7C54"/>
+      <stop offset="0.5" stop-color="#EA5A37"/>
+      <stop offset="1" stop-color="#D7472E"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="108" height="108" fill="url(#g)"/>
+  <defs><clipPath id="ic"><circle cx="48.84" cy="48.66" r="14.33"/></clipPath><linearGradient id="ip" x1="0" y1="34.34" x2="0" y2="62.99" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FDF4F1"/><stop offset="1" stop-color="#FCEAE1"/></linearGradient></defs><path fill="#FEF7F4" fill-rule="evenodd" d="M27.09,48.66 A21.75,21.75 0 1,1 70.59,48.66 A21.75,21.75 0 1,1 27.09,48.66 Z M33.24,48.66 A15.6,15.6 0 1,0 64.44,48.66 A15.6,15.6 0 1,0 33.24,48.66 Z"/><path stroke="#FEF7F4" stroke-width="8.99" stroke-linecap="round" fill="none" d="M62.37,62.2 L74.27,74.09"/><path clip-path="url(#ic)" fill="url(#ip)" d="M32.13,56.96 L42.28,46.81 Q44.52,44.58 46.81,47.04 L53.01,53.65 L55.91,50.69 Q57.42,49.19 58.93,50.75 L65.77,57.77 L65.77,65.77 L32.13,65.77 Z"/><circle fill="#FEC753" cx="54.23" cy="43.79" r="4.35"/>
+</svg>

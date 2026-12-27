@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get Fondra on Google Play</title>
+<meta name="description" content="Describe any photo and Fondra finds it on your phone. Free, private and offline. For Android.">
+<link rel="canonical" href="https://h-ouda-dev.github.io/fondly-models/download/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FFF8F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1210" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fondra: private photo search for Android">
+<meta property="og:description" content="Describe any photo and Fondra finds it on your phone. Free, private and offline.">
+<meta property="og:url" content="https://h-ouda-dev.github.io/fondly-models/download/">
+<meta property="og:image" content="https://h-ouda-dev.github.io/fondly-models/download/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!--
+  Fondra's download page: one job, the Google Play button.
+
+  Links to share:   …/download/?from=instagram        (any short name: flyer, whatsapp, reddit)
+                    …/download/?from=instagram&campaign=eid
+  The name goes to Google Play as utm_source (and utm_campaign), and shows in Play Console, Store listing
+  conversion analysis. Nothing is counted here: no cookies, no analytics, no requests to other sites.
+
+  Languages: en, es, pt, ar (the phone's; ?lang=ar forces one). Texts are in T below.
+-->
+<style>
+@font-face { font-family:Fraunces; src:url(fonts/fraunces.woff2) format("woff2"); font-weight:600; font-display:swap; }
+@font-face { font-family:Nunito; src:url(fonts/nunito_regular.woff2) format("woff2"); font-weight:400; font-display:swap; }
+@font-face { font-family:Nunito; src:url(fonts/nunito_bold.woff2) format("woff2"); font-weight:700; font-display:swap; }
+@font-face { font-family:Plex; src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2"); font-weight:400; font-display:swap; unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF; }
+@font-face { font-family:Plex; src:url(fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2"); font-weight:600 700; font-display:swap; unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF; }
+:root {
+  --cream:#FFF8F5; --glow:#FFD9CC; --ink:#231917; --soft:#66534D; --ember:#C24A2F; --card:#FFFFFF; --line:#F0DCD5;
+  --shade:0 1px 2px rgba(64,24,12,.10), 0 14px 34px rgba(64,24,12,.16);
+  --pad:max(22px, env(safe-area-inset-left));
+}
+@media (prefers-color-scheme: dark) {
+  :root { --cream:#1A1210; --glow:#47251B; --ink:#F1DFDA; --soft:#BFA9A2; --ember:#FFB4A1; --card:#2A1E1A; --line:#3F2D27;
+          --shade:0 1px 2px rgba(0,0,0,.4), 0 14px 34px rgba(0,0,0,.45); }
+}
+* { box-sizing:border-box; margin:0; }
+html { -webkit-text-size-adjust:100%; }
+body {
+  font:400 1.0625rem/1.5 Nunito, Plex, system-ui, sans-serif; color:var(--ink); background:var(--cream);
+  background-image:radial-gradient(620px 460px at 0% -6%, var(--glow), transparent 72%);
+  background-repeat:no-repeat; overflow-x:hidden;
+}
+[dir=rtl] body { background-image:radial-gradient(620px 460px at 100% -6%, var(--glow), transparent 72%); }
+a { color:inherit; }
+:focus-visible { outline:3px solid var(--ember); outline-offset:4px; border-radius:12px; }
+
+.top { max-width:1080px; margin:0 auto; padding:22px var(--pad) 0; display:grid; gap:30px; }
+.brand { display:flex; align-items:center; gap:10px; font:600 1.375rem/1 Fraunces, Plex, serif; margin-bottom:26px; }
+.brand img { width:38px; height:38px; border-radius:10px; display:block; }
+h1 { font:600 clamp(2.9rem, 14.5vw, 5rem)/1.02 Fraunces, Plex, serif; letter-spacing:-.022em; }
+[dir=rtl] h1 { letter-spacing:0; line-height:1.25; }
+h1 span { display:block; }
+.sub { font-size:1.125rem; color:var(--soft); margin-top:14px; max-width:26em; text-wrap:pretty; }
+.get { display:block; width:min(100%, 276px); margin-top:26px; }
+.get img { display:block; width:100%; height:auto; }
+.get:active { transform:scale(.98); }
+.facts { margin-top:14px; font-weight:700; font-size:.9375rem; }
+.phones { color:var(--soft); font-size:.9375rem; }
+.iphone .phones { color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-top:12px; max-width:26em; }
+.scan { display:none; }
+
+/* The search: words typed into a box, and the photo they find. */
+.demo { position:relative; width:min(100%, 380px); margin:0 auto; padding-bottom:26px; }
+.box { position:relative; z-index:1; display:flex; align-items:center; gap:10px; min-height:56px; padding:8px 18px; border-radius:28px;
+       background:var(--card); box-shadow:var(--shade); font-weight:700; line-height:1.25; }
+.box svg { flex:none; width:22px; height:22px; color:var(--ember); }
+.caret { display:inline-block; width:2px; height:1.1em; margin-inline-start:2px; background:var(--ember); vertical-align:-.18em; }
+.print { width:78%; margin:-8px auto 0; padding:10px; background:#fff; border-radius:18px; box-shadow:var(--shade); transform:rotate(-3deg);
+         transition:opacity .25s, transform .45s cubic-bezier(.2,.9,.3,1.2); }
+.print img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; border-radius:10px; }
+.chip { position:absolute; left:50%; bottom:6px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; white-space:nowrap;
+        padding:8px 16px 8px 8px; border-radius:24px; background:var(--card); box-shadow:var(--shade); font-weight:700; transition:opacity .25s; }
+[dir=rtl] .chip { padding:8px 8px 8px 16px; }
+.chip i { width:26px; height:26px; border-radius:50%; background:#C24A2F; display:grid; place-items:center; }
+.chip svg { width:16px; height:16px; }
+.typing .print { opacity:0; transform:rotate(-1deg) translateY(14px) scale(.96); }
+.typing .chip { opacity:0; }
+
+.shots { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x proximity; padding:34px var(--pad) 26px; scrollbar-width:none; }
+.shots::-webkit-scrollbar { display:none; }
+.shots img { flex:none; width:min(58vw, 236px); height:auto; aspect-ratio:9/16; border-radius:18px; scroll-snap-align:center; background:var(--line); }
+
+.end { max-width:1080px; margin:0 auto; padding:10px var(--pad) calc(34px + env(safe-area-inset-bottom)); display:grid; justify-items:center; text-align:center; }
+.end .get { margin:0 0 34px; }
+.small { color:var(--soft); font-size:.875rem; max-width:44em; }
+.small a { display:inline-block; padding:8px 0; color:var(--ember); }
+
+@media (min-width:860px) {
+  .top { grid-template-columns:1.08fr 1fr; align-items:center; gap:56px; padding-top:48px; min-height:min(680px, 92vh); }
+  .brand { margin-bottom:38px; }
+  h1 { font-size:clamp(4rem, 7.4vw, 5.75rem); }
+  .shots { padding-inline:max(var(--pad), calc((100vw - 1080px) / 2 + 22px)); gap:18px; }
+}
+@media (min-width:860px) and (hover:hover) {
+  .scan { display:flex; align-items:center; gap:16px; margin-top:30px; color:var(--soft); }
+  .scan img { width:104px; height:104px; padding:9px; background:#fff; border-radius:14px; border:1px solid var(--line); }
+  .scan span { max-width:11em; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="top">
+    <div>
+      <div class="brand"><img src="icon.svg" alt="" width="38" height="38">Fondra</div>
+      <h1 id="h1"><span>Type it.</span><span>Find it.</span></h1>
+      <p class="sub" data-t="sub">Describe any photo and Fondra finds it on your phone. Nothing is ever uploaded.</p>
+      <a class="get" href="https://play.google.com/store/apps/details?id=com.app.fondly&amp;utm_source=website&amp;utm_campaign=download_page"><img src="badges/en.png" alt="Get it on Google Play" width="564" height="168" fetchpriority="high"></a>
+      <p class="facts" data-t="facts">Free · No ads · No account</p>
+      <p class="phones" data-t="phones">For Android 10 or later</p>
+      <div class="scan"><img src="qr.svg" alt="" width="104" height="104"><span data-t="scan">Scan it with your Android phone</span></div>
+    </div>
+    <div class="demo" id="demo" aria-hidden="true">
+      <div class="box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.6 15.6 21 21"/></svg>
+        <span><span id="query">baby in sunglasses on a pool float</span><i class="caret"></i></span>
+      </div>
+      <div class="print"><img id="photo" src="photos/baby_float.webp" alt="" width="520" height="520"></div>
+      <div class="chip"><i><svg viewBox="0 0 24 24" fill="#FFF8F5"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></i><span data-t="found">Found it</span></div>
+    </div>
+  </section>
+
+  <div class="shots" id="shots" tabindex="0" role="group" aria-label="Screenshots"></div>
+</main>
+<footer class="end">
+  <a class="get" href="https://play.google.com/store/apps/details?id=com.app.fondly&amp;utm_source=website&amp;utm_campaign=download_page"><img src="badges/en.png" alt="Get it on Google Play" width="564" height="168" loading="lazy"></a>
+  <p class="small"><a href="../privacy/" data-t="privacy">Privacy policy</a></p>
+  <p class="small" data-t="legal">Google Play and the Google Play logo are trademarks of Google LLC.</p>
+</footer>
+
+<script>
+(function () {
+  var T = {
+    en: { title: "Get Fondra on Google Play", h1: ["Type it.", "Find it."],
+      sub: "Describe any photo and Fondra finds it on your phone. Nothing is ever uploaded.",
+      facts: "Free · No ads · No account", phones: "For Android 10 or later",
+      iphone: "Fondra is for Android phones. It isn’t available for iPhone.",
+      scan: "Scan it with your Android phone", found: "Found it", badge: "Get it on Google Play", shots: "Screenshots",
+      privacy: "Privacy policy", legal: "Google Play and the Google Play logo are trademarks of Google LLC.",
+      alts: ["Never leaves your phone", "It knows who’s who", "Watch them grow up", "Every receipt, found", "Even inside your videos", "Get back gigabytes"],
+      q: ["baby in sunglasses on a pool float", "dog running on the beach", "birthday candles", "receipt for the TV"] },
+    es: { title: "Fondra en Google Play", h1: ["Escríbelo.", "Encuéntralo."],
+      sub: "Describe cualquier foto y Fondra la encuentra en tu teléfono. Nunca se sube nada.",
+      facts: "Gratis · Sin anuncios · Sin cuenta", phones: "Para Android 10 o posterior",
+      iphone: "Fondra es para teléfonos Android. No está disponible para iPhone.",
+      scan: "Escanéalo con tu teléfono Android", found: "¡Es esta!", badge: "Descargar en Google Play", shots: "Capturas de pantalla",
+      privacy: "Política de privacidad (en inglés)", legal: "Google Play y el logotipo de Google Play son marcas comerciales de Google LLC.",
+      alts: ["Nunca salen de tu teléfono", "Sabe quién es quién", "Míralos crecer", "Encuentra cualquier recibo", "También dentro de tus videos", "Recupera gigas"],
+      q: ["bebé con lentes de sol en un flotador", "perro corriendo en la playa", "velas de cumpleaños", "recibo de la TV"] },
+    pt: { title: "Fondra no Google Play", h1: ["Digite.", "Encontre."],
+      sub: "Descreva qualquer foto e o Fondra a encontra no seu celular. Nada é enviado para a internet.",
+      facts: "Grátis · Sem anúncios · Sem conta", phones: "Para Android 10 ou superior",
+      iphone: "O Fondra é para celulares Android. Não está disponível para iPhone.",
+      scan: "Escaneie com seu celular Android", found: "É esta!", badge: "Disponível no Google Play", shots: "Capturas de tela",
+      privacy: "Política de privacidade (em inglês)", legal: "Google Play e o logotipo do Google Play são marcas registradas da Google LLC.",
+      alts: ["Nunca saem do seu telefone", "Sabe quem é quem", "Veja como eles crescem", "Encontre qualquer recibo", "Até dentro dos seus vídeos", "Recupere gigas"],
+      q: ["bebê de óculos escuros na boia", "cachorro correndo na praia", "velas de aniversário", "recibo da TV"] },
+    ar: { title: "Fondra على Google Play", h1: ["اكتبها.", "تجدها."],
+      sub: "صِف أي صورة وسيجدها Fondra على هاتفك. لا يُرفع أي شيء أبدًا.",
+      facts: "مجاني · بلا إعلانات · بلا حساب", phones: "لنظام Android 10 أو أحدث",
+      iphone: "تطبيق Fondra لهواتف Android، وهو غير متوفر على iPhone.",
+      scan: "امسح الرمز بهاتف Android", found: "وجدتها", badge: "احصل عليه من Google Play", shots: "لقطات الشاشة",
+      privacy: "سياسة الخصوصية (بالإنجليزية)", legal: "Google Play وشعار Google Play علامتان تجاريتان لشركة Google LLC.",
+      alts: ["صورك لا تغادر هاتفك أبدًا", "يعرف من هو من", "شاهدهم وهم يكبرون", "اعثر على أي فاتورة", "حتى داخل فيديوهاتك", "استعد مساحة هاتفك"],
+      q: ["طفل بنظارة شمسية على عوامة", "كلب يركض على الشاطئ", "شموع عيد ميلاد", "فاتورة التلفزيون"] }
+  };
+  var PHOTOS = ["baby_float", "dog_1", "cake", "receipt_tv"];
+  var $ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var params = new URLSearchParams(location.search);
+  var ua = navigator.userAgent;
+
+  // ---- Language ----
+  var wanted = [params.get("lang")].concat(navigator.languages || [navigator.language]);
+  var lang = "en";
+  for (var i = 0; i < wanted.length; i++) {
+    var l = (wanted[i] || "").slice(0, 2).toLowerCase();
+    if (T.hasOwnProperty(l)) { lang = l; break; }
+  }
+  var t = T[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = t.title;
+  $("#h1 span").forEach(function (e, n) { e.textContent = t.h1[n]; });
+  $("[data-t]").forEach(function (e) { e.textContent = t[e.getAttribute("data-t")]; });
+  $(".get img").forEach(function (e) { e.src = "badges/" + lang + ".png"; e.alt = t.badge; });
+  var strip = document.getElementById("shots");
+  strip.setAttribute("aria-label", t.shots);
+  t.alts.forEach(function (alt, n) {
+    var img = new Image(540, 960);
+    img.loading = "lazy"; img.alt = alt; img.src = "shots/" + lang + "-" + (n + 1) + ".webp";
+    strip.appendChild(img);
+  });
+
+  var iphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (iphone) {
+    document.documentElement.className = "iphone";
+    $("[data-t=phones]")[0].textContent = t.iphone;
+  }
+
+  // ---- Where the visitor came from: ?from=, else the app the page is open in, else the page before ----
+  function clean(v) { return (v || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40); }
+  function guess() {
+    if (/Instagram/.test(ua)) return "instagram";
+    if (/FBAN|FBAV|FB_IAB/.test(ua)) return "facebook";
+    if (/TikTok|musical_ly|BytedanceWebview/i.test(ua)) return "tiktok";
+    var tag = clean(params.get("utm_source"));
+    if (tag) return tag === "ig" ? "instagram" : tag;
+    var host = (document.referrer.match(/^https?:\/\/([^\/:]+)/) || [])[1] || "";
+    var known = host.match(/(instagram|facebook|tiktok|reddit|youtube|whatsapp|google|linkedin)\./);
+    return known ? known[1] : "website";
+  }
+  var tags = "&utm_source=" + (clean(params.get("from")) || guess()) +
+    "&utm_campaign=" + (clean(params.get("campaign") || params.get("utm_campaign")) || "download_page");
+  var web = "https://play.google.com/store/apps/details?id=com.app.fondly" + tags;
+  $(".get").forEach(function (a) { a.href = web; });
+
+  // ---- Inside another app's browser (Instagram…) a Play link can open as a web page where nobody is signed in.
+  // Ask the phone for the Play Store app first; if nothing opened, go to the web page after all. ----
+  var inApp = /Android/.test(ua) && /; wv\)|Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Snapchat|Twitter/i.test(ua);
+  if (inApp) $(".get").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var left = false, start = Date.now();
+      function gone() { left = true; }
+      document.addEventListener("visibilitychange", gone, { once: true });
+      window.addEventListener("pagehide", gone, { once: true });
+      var frame = document.createElement("iframe");
+      frame.style.display = "none";
+      frame.src = "market://details?id=com.app.fondly" + tags;
+      document.body.appendChild(frame);
+      setTimeout(function () {
+        frame.remove();
+        document.removeEventListener("visibilitychange", gone);
+        window.removeEventListener("pagehide", gone);
+        // A late timer means the page was asleep behind the Play Store.
+        if (!left && !document.hidden && Date.now() - start < 3000) location.href = web;
+      }, 1000);
+    });
+  });
+
+  // ---- The search that types itself ----
+  var demo = document.getElementById("demo"), query = document.getElementById("query"), photo = document.getElementById("photo");
+  query.textContent = t.q[0];
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var at = 0;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function next() {
+    at = (at + 1) % PHOTOS.length;
+    var img = new Image(); img.src = "photos/" + PHOTOS[at] + ".webp";
+    demo.classList.add("typing");
+    await wait(280);
+    var letters = Array.from(t.q[at]);
+    for (var n = 0; n <= letters.length; n++) {
+      query.textContent = letters.slice(0, n).join("");
+      await wait(n ? 48 : 200);
+    }
+    await wait(260);
+    try { await img.decode(); } catch (e) {}
+    photo.src = img.src;
+    demo.classList.remove("typing");
+  }
+  (async function () {
+    for (;;) {
+      await wait(3400);
+      if (!document.hidden) await next();
+    }
+  })();
+})();
+</script>
+</body>
+</html>
